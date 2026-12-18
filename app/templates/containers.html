@@ -97,10 +97,11 @@
                       {% if host_port not in seen_ports %}
                         {% if seen_ports.append(host_port) %}{% endif %}
                         {% set has_any = true %}
-                        <a href="http://{{ serverurl.host if serverurl and serverurl.host else 'localhost' }}:{{ host_port }}" 
-                           target="_blank" 
-                           class="badge bg-secondary text-decoration-none me-1"
-                           title="{{ internal_port }} → {{ host_port }}">
+                        <a href="http://{{ serverurl.host if serverurl and serverurl.host else 'localhost' }}:{{ host_port }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="container-port-number text-decoration-none me-2"
+                           title="Open {{ host_port }} in a new tab (container port {{ internal_port }})">
                           {{ host_port }}
                         </a>
                       {% endif %}
