@@ -568,6 +568,17 @@ body { min-height: 100vh; background-color: #f4f6f9; }
   color: #70839a;
 }
 
+.theme-terminal-dark code,
+.theme-terminal-dark #gitcompose-table code,
+.theme-terminal-dark #imagesTable code {
+  background: rgba(103, 183, 255, 0.08);
+  color: #c7e4ff;
+  border: 1px solid rgba(103, 183, 255, 0.12);
+  border-radius: 0.25rem;
+  box-shadow: none;
+  padding: 0.15rem 0.35rem;
+}
+
 .theme-terminal-dark .table,
 .theme-terminal-dark table {
   --bs-table-bg: transparent;
