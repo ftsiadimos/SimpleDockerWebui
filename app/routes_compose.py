@@ -2,6 +2,7 @@
 import os
 import shutil
 import logging
+import subprocess
 
 import docker
 import paramiko  # type: ignore
@@ -62,16 +63,13 @@ def compose():
             if result.returncode == 0:
                 flash(f'Compose in {compose_dir} started successfully.', 'success')
                 try:
-                    activity = ContainerActivity(
-                        container_id='compose',
+                    ContainerActivity.log_activity(
+                        'compose',
+                        'started',
                         container_name=os.path.basename(compose_dir.rstrip('/')),
-                        action='started',
                         image='docker-compose',
                     )
-                    db.session.add(activity)
-                    db.session.commit()
                 except Exception:
-                    db.session.rollback()
                     log.exception("Failed to log compose activity")
             else:
                 flash(f'Error starting compose in {compose_dir}: {result.stderr}', 'danger')
@@ -103,16 +101,13 @@ def compose():
             if result.returncode == 0:
                 flash(f'Compose in {compose_dir} stopped successfully.', 'success')
                 try:
-                    activity = ContainerActivity(
-                        container_id='compose',
+                    ContainerActivity.log_activity(
+                        'compose',
+                        'stopped',
                         container_name=os.path.basename(compose_dir.rstrip('/')),
-                        action='stopped',
                         image='docker-compose',
                     )
-                    db.session.add(activity)
-                    db.session.commit()
                 except Exception:
-                    db.session.rollback()
                     log.exception("Failed to log compose activity")
             else:
                 flash(f'Error stopping compose in {compose_dir}: {result.stderr}', 'danger')

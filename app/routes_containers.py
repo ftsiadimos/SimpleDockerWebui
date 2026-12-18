@@ -105,6 +105,12 @@ def submit_remove():
         for container_id in container_ids:
             try:
                 container = client.containers.get(container_id)
+                container_name = getattr(container, 'name', '') or container_id[:12]
+                image = ''
+                try:
+                    image = container.attrs.get('Config', {}).get('Image', '')
+                except Exception:
+                    pass
                 
                 if action == 'Start':
                     container.start()
@@ -120,12 +126,20 @@ def submit_remove():
                     success_count += 1
                 else:
                     error_count += 1
+                    continue
                     
-                # Log the activity
                 try:
-                    ContainerActivity.log_activity(container_id, action, 'success')
+                    ContainerActivity.log_activity(
+                        container.id,
+                        action,
+                        container_name=container_name,
+                        image=image,
+                    )
                 except Exception:
-                    pass
+                    log.exception(
+                        "Container action succeeded but activity logging failed for %s",
+                        container_id,
+                    )
                     
             except docker.errors.NotFound:
                 error_count += 1

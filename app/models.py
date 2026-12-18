@@ -207,7 +207,7 @@ class GitRepoConfig(db.Model):
 
 
 class ContainerActivity(db.Model):
-    """Track container lifecycle events (start, stop, restart) for dashboard activity feed."""
+    """Track successful container lifecycle actions for the dashboard feed."""
     __tablename__ = "container_activity"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -226,6 +226,50 @@ class ContainerActivity(db.Model):
         return (
             cls.query.order_by(cls.timestamp.desc()).limit(limit).all()
         )
+
+    @classmethod
+    def log_activity(cls, container_id, action, status='success',
+                     container_name=None, image=None):
+        """Persist a successful container action and return the new entry."""
+        if status != 'success':
+            return None
+
+        normalized_actions = {
+            'start': 'started',
+            'started': 'started',
+            'stop': 'stopped',
+            'stopped': 'stopped',
+            'restart': 'restarted',
+            'restarted': 'restarted',
+            'delete': 'deleted',
+            'deleted': 'deleted',
+            'remove': 'deleted',
+            'destroy': 'deleted',
+            'pause': 'paused',
+            'paused': 'paused',
+            'unpause': 'unpaused',
+            'unpaused': 'unpaused',
+            'create': 'created',
+            'created': 'created',
+            'kill': 'killed',
+            'killed': 'killed',
+        }
+        normalized_action = normalized_actions.get(
+            str(action).strip().lower(), str(action).strip().lower()
+        )
+        activity = cls(
+            container_id=str(container_id),
+            container_name=container_name or str(container_id)[:12],
+            action=normalized_action,
+            image=image,
+        )
+        db.session.add(activity)
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+        return activity
 
 
 class ProjectServerMapping(db.Model):
