@@ -113,6 +113,15 @@ body { min-height: 100vh; background-color: #f4f6f9; }
 .container-port-number { color: inherit; font-weight: 500; white-space: nowrap; }
 .wrap-cell .ellipsis { display: inline-block; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 .btn-cell { text-align: center; white-space: nowrap; }
+.btn-cell > .btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
 .status-running { color: #198754; font-weight: 500; }
 .status-exited { color: #dc3545; }
 .status-paused { color: #ffc107; }
